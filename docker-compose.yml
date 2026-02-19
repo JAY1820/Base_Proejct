@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./core-backend
+    container_name: core-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/my-gsd-test
+      - JWT_SECRET=production_secret_key_change_me
+      - JWT_REFRESH_SECRET=production_refresh_secret_key_change_me
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  frontend:
+    build: ./admin-panel
+    container_name: admin-panel
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  mongo:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
